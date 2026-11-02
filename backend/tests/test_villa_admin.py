@@ -224,7 +224,7 @@ def test_없는_신청_확정은_404(client, facilities, make_user, auth_headers
     assert client.post("/api/villa/admin/confirm/99999", headers=auth_headers(_admin(make_user))).status_code == 404
 
 
-def test_확정_후_사용자_달력에_이름이_보인다(client, db, facilities, make_user, auth_headers):
+def test_확정_후_사용자_달력에_이름은_숨기고_관리자에게만_보인다(client, db, facilities, make_user, auth_headers):
     villa = facilities["cheongpyeong"]
     ty, tm = _target_month()
     applicant = make_user(name="확정자", department="개발팀")
@@ -232,14 +232,17 @@ def test_확정_후_사용자_달력에_이름이_보인다(client, db, faciliti
 
     client.post(f"/api/villa/admin/confirm/{row.id}", headers=auth_headers(_admin(make_user)))
 
-    viewer = make_user()
-    body = client.get(
-        f"/api/villa/calendar?facility_id={villa.id}&year={ty}&month={tm}",
-        headers=auth_headers(viewer),
-    ).json()
-    confirmed = [i for i in body["items"] if i["status"] == "confirmed"]
+    url = f"/api/villa/calendar?facility_id={villa.id}&year={ty}&month={tm}"
+
+    # 일반 사용자: 확정 건이라도 예약자 이름을 보지 못한다.
+    viewer_items = client.get(url, headers=auth_headers(make_user())).json()["items"]
+    confirmed = [i for i in viewer_items if i["status"] == "confirmed"]
     assert len(confirmed) == 1
-    assert confirmed[0]["user_name"] == "확정자"
+    assert confirmed[0]["user_name"] is None
+
+    # 관리자: 이름을 본다.
+    admin_items = client.get(url, headers=auth_headers(_admin(make_user))).json()["items"]
+    assert [i for i in admin_items if i["status"] == "confirmed"][0]["user_name"] == "확정자"
 
 
 # --- 취소 승인 / 반려 ---

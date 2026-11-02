@@ -403,8 +403,24 @@ def test_달력_조회(client, db, facilities, make_user, auth_headers):
     item = body["items"][0]
     assert item["status"] == "confirmed"
     assert item["nights"] == 2
-    assert item["user_name"] == "김직원"   # 확정 건은 이름을 공개한다
+    # 일반 사용자에게는 예약자 이름을 공개하지 않는다(누가 예약했는지 못 보게).
+    assert item["user_name"] is None
     assert item["is_mine"] is False
+
+
+def test_달력_이름은_관리자에게만_공개(client, db, facilities, make_user, auth_headers):
+    villa = facilities["cheongpyeong"]
+    ty, tm = _target_month()
+    owner = make_user(name="김직원", department="개발팀")
+    _seed(db, owner, villa, _in_target_month(10), _in_target_month(12), status="confirmed")
+
+    url = f"/api/villa/calendar?facility_id={villa.id}&year={ty}&month={tm}"
+
+    admin = make_user(role="admin")
+    assert client.get(url, headers=auth_headers(admin)).json()["items"][0]["user_name"] == "김직원"
+
+    manager = make_user(is_villa_admin=True)
+    assert client.get(url, headers=auth_headers(manager)).json()["items"][0]["user_name"] == "김직원"
 
 
 def test_달력에서_경합중인_신청은_신청자를_숨김(client, db, facilities, make_user, auth_headers):

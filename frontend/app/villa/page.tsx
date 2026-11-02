@@ -131,6 +131,8 @@ export default function VillaPage() {
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
     const [message, setMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+    // 관리자·별장 담당자만 예약자 목록(누가 예약했는지)을 볼 수 있다. 일반 사용자는 달력만 본다.
+    const [isManager, setIsManager] = useState(false);
 
     // 신청 모달
     const [applyOpen, setApplyOpen] = useState(false);
@@ -154,6 +156,10 @@ export default function VillaPage() {
             router.replace('/login?redirect=/villa');
             return;
         }
+        setIsManager(
+            localStorage.getItem('user_role') === 'admin'
+            || localStorage.getItem('is_villa_admin') === 'true'
+        );
         (async () => {
             try {
                 const [villaList, roundInfo] = await Promise.all([getVillas(), getVillaRound()]);
@@ -505,8 +511,8 @@ export default function VillaPage() {
                             </div>
                         </div>
 
-                        {/* 이 달 예약 목록 */}
-                        {items.length > 0 && (
+                        {/* 이 달 예약 목록 — 예약자 신원이 드러나므로 관리자·별장 담당자에게만 보인다. */}
+                        {isManager && items.length > 0 && (
                             <div className="rounded-2xl bg-white p-4 shadow-sm border border-gray-100">
                                 <h2 className="text-sm font-bold text-gray-800 mb-3">
                                     {view?.month}월 예약 현황

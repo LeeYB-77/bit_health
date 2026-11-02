@@ -377,11 +377,14 @@ def get_calendar(
         models.VillaReservation.end_date > month_first,
     ).order_by(models.VillaReservation.start_date).all()
 
+    # 일반 사용자에게는 예약자 신원을 공개하지 않는다(누가 예약했는지 못 보게).
+    # 본인 예약과, 관리자·별장 담당자에게만 이름을 준다.
+    is_manager = current_user.role == "admin" or bool(current_user.is_villa_admin)
+
     items = []
     for r in rows:
         is_mine = r.user_id == current_user.id
-        # 경합 중인 신청은 신청자를 공개하지 않는다. 확정 건과 본인 것만 이름을 준다.
-        show_name = is_mine or r.status in BLOCKING_STATUSES
+        show_name = is_mine or is_manager
         items.append({
             "id": r.id,
             "start_date": r.start_date,
