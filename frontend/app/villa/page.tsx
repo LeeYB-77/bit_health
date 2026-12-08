@@ -472,15 +472,15 @@ export default function VillaPage() {
                                                         : 'text-gray-500 cursor-not-allowed'
                                             }`}
                                         >
-                                            <span className={`font-bold ${isMine ? 'text-emerald-700' : ''}`}>
+                                            {/* 확정일은 날짜를 군청색으로 표시한다(언더바 대신). 내 신청은 초록으로 유지. */}
+                                            <span className={`font-bold ${isMine ? 'text-emerald-700' : blocked ? 'text-blue-900' : ''}`}>
                                                 {cell.getDate()}
                                             </span>
 
-                                            {bar && (
+                                            {/* 신청중만 언더바로 표시한다. 확정은 날짜 색으로 구분한다. */}
+                                            {bar && !blocked && (
                                                 <span
-                                                    className={`absolute bottom-1 left-0 right-0 h-1.5 ${
-                                                        blocked ? 'bg-blue-500' : 'bg-amber-300'
-                                                    } ${isBarStart ? 'rounded-l-full ml-1' : ''} ${isBarEnd ? 'rounded-r-full mr-1' : ''}`}
+                                                    className={`absolute bottom-1 left-0 right-0 h-1.5 bg-amber-300 ${isBarStart ? 'rounded-l-full ml-1' : ''} ${isBarEnd ? 'rounded-r-full mr-1' : ''}`}
                                                 />
                                             )}
 
@@ -499,9 +499,6 @@ export default function VillaPage() {
 
                             {/* 범례 */}
                             <div className="flex items-center justify-center gap-4 mt-4 pt-3 border-t border-gray-100 text-xs text-gray-500">
-                                <span className="flex items-center gap-1.5">
-                                    <span className="w-3 h-1.5 rounded-full bg-blue-500" /> 확정
-                                </span>
                                 <span className="flex items-center gap-1.5">
                                     <span className="w-3 h-1.5 rounded-full bg-amber-300" /> 신청중
                                 </span>
