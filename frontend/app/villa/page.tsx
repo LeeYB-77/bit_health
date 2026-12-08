@@ -472,8 +472,8 @@ export default function VillaPage() {
                                                         : 'text-gray-500 cursor-not-allowed'
                                             }`}
                                         >
-                                            {/* 확정일은 날짜를 군청색으로 표시한다(언더바 대신). 내 신청은 초록으로 유지. */}
-                                            <span className={`font-bold ${isMine ? 'text-emerald-700' : blocked ? 'text-blue-900' : ''}`}>
+                                            {/* 확정일은 날짜를 검정색으로 표시한다(언더바 대신). 내 신청은 초록으로 유지. */}
+                                            <span className={`font-bold ${isMine ? 'text-emerald-700' : blocked ? 'text-black' : ''}`}>
                                                 {cell.getDate()}
                                             </span>
 
